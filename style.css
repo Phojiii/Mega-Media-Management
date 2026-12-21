@@ -724,3 +724,88 @@ aside > button {
   height: 100%;
   font-size: 12px;
 }
+
+/* Dark theme */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e4e7f2;
+  background: #0f1220;
+  --line: #262b40;
+  --purple: #8b7cff;
+  --gray: #9aa2b8;
+}
+[data-theme="dark"] :is(button, input, select, textarea) {
+  background: #181c2e;
+  border-color: #2c3149;
+}
+[data-theme="dark"] :is(button:hover, tr:hover td) {
+  background: #221f45;
+}
+[data-theme="dark"] button.primary {
+  background: #6551e8;
+  color: white;
+}
+[data-theme="dark"] button.primary:hover {
+  background: #7563f0;
+}
+[data-theme="dark"] :is(strong, .stat b) {
+  color: #f1f3fa;
+}
+[data-theme="dark"] :is(aside, .top, .card, kbd) {
+  background: #161a2b;
+}
+[data-theme="dark"] .card {
+  box-shadow: 0 2px 4px #0006;
+}
+[data-theme="dark"] :is(aside button, .bell, .stat, table, .event) {
+  color: #b3bace;
+}
+[data-theme="dark"] :is(h4, th, td:last-child, .event small) {
+  color: #8a92a8;
+}
+[data-theme="dark"] :is(.selected, em, .account b) {
+  background: #2a2557;
+  color: #b9afff;
+}
+[data-theme="dark"] .search {
+  background: #1b1f33;
+}
+[data-theme="dark"] .bell i {
+  border-color: #161a2b;
+}
+[data-theme="dark"] :is(.tile, .badge) {
+  background: color-mix(in srgb, var(--c) 18%, #161a2b);
+}
+[data-theme="dark"] th {
+  background: #1a1e31;
+}
+[data-theme="dark"] td {
+  border-top-color: #232840;
+}
+[data-theme="dark"] .drop {
+  background: #1a1834;
+  border-color: #4a4290;
+}
+[data-theme="dark"] .login {
+  background: linear-gradient(135deg, #1d1a3d, #0f1220);
+}
+[data-theme="dark"] .error {
+  background: #3a1a1d;
+  color: #ff9b9b;
+}
+@media (max-width: 940px) {
+  [data-theme="dark"] .toggle .top button:first-child {
+    background: #181c2e;
+  }
+}
+.theme-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  box-shadow: 0 2px 8px #0002;
+}

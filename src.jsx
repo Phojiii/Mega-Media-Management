@@ -16,6 +16,8 @@ import {
   ShieldCheck,
   Settings,
   Bell,
+  Sun,
+  Moon,
   Search,
   ChevronDown,
   ChevronRight,
@@ -1216,4 +1218,33 @@ function Portal() {
     </div>
   );
 }
-createRoot(document.getElementById("root")).render(<Portal />);
+const savedTheme =
+  localStorage.getItem("theme") ||
+  (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+document.documentElement.dataset.theme = savedTheme;
+
+function ThemeToggle() {
+  const [theme, setTheme] = state(savedTheme);
+  const next = theme === "dark" ? "light" : "dark";
+  return (
+    <button
+      className="theme-toggle"
+      title={`Switch to ${next} mode`}
+      aria-label={`Switch to ${next} mode`}
+      onClick={() => {
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem("theme", next);
+        setTheme(next);
+      }}
+    >
+      {theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}
+    </button>
+  );
+}
+
+createRoot(document.getElementById("root")).render(
+  <>
+    <Portal />
+    <ThemeToggle />
+  </>,
+);
