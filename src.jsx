@@ -1,5 +1,10 @@
 import { Category, Animation } from "./Animation.jsx";
-import { extensions, extension, categories } from "./categories.js";
+import {
+  extensions,
+  extension,
+  categories,
+  targetSize,
+} from "./categories.js";
 import React, { useState as state, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -168,10 +173,13 @@ function AppName({ a }) {
     </span>
   );
 }
-function Preview({ v, big = false, url, card = false }) {
+function Preview({ v, big = false, url, card = false, size }) {
   const src = url || "/api/media/" + v.id;
   return (
-    <div className={big ? "preview" : "thumb"}>
+    <div
+      className={big ? (size ? "preview sized" : "preview") : "thumb"}
+      style={size && { "--w": size[0], "--h": size[1] }}
+    >
       {(!big || card) && !!v.poster ? (
         <img loading="lazy" src={src + "?poster=1"} alt={v.title} />
       ) : v.mime === "application/svga" ? (
@@ -232,7 +240,8 @@ function Portal() {
     [error, E] = state(""),
     [busy, B] = state(false),
     [menu, N] = state(false),
-    [file, F] = state(null);
+    [file, F] = state(null),
+    [pick, K] = state(null);
   function go(p, i) {
     P(p);
     I(i);
@@ -243,6 +252,7 @@ function Portal() {
     S("All");
     N(false);
     F(null);
+    K(null);
     E("");
     window.scrollTo(0, 0);
   }
@@ -417,7 +427,16 @@ function Portal() {
                 <td>
                   <Badge s={x.status} />
                 </td>
-                {!compact && <td>{x.category}</td>}
+                {!compact && (
+                  <td>
+                    {x.category}
+                    {x.width && (
+                      <small>
+                        {x.width} × {x.height} px
+                      </small>
+                    )}
+                  </td>
+                )}
                 <td title={time(x.created)}>
                   {compact || page === 3 ? ago(x.submitted) : date(x.created)}
                 </td>
@@ -591,6 +610,10 @@ function Portal() {
     );
   }
   function editor() {
+    const media = file || v;
+    const size = targetSize(pick || v?.category, media);
+    const still =
+      file?.width && ["image/png", "image/jpeg", "image/webp"].includes(file.mime);
     return (
       <form
         className="card stack pad"
@@ -609,7 +632,11 @@ function Portal() {
           });
         }}
       >
-        <Category key={v?.id || "create"} initial={v?.category} />
+        <Category
+          key={v?.id || "create"}
+          initial={v?.category}
+          onPick={K}
+        />
         <label className="drop">
           <CloudUpload />
           Choose an image, animation or video
@@ -622,8 +649,11 @@ function Portal() {
             name="file"
             accept={extensions.map((x) => "." + x).join(",")}
             required={!v}
-            onChange={(e) => {
-              const f = e.target.files[0];
+            onChange={async (e) => {
+              const input = e.target;
+              const f = input.files[0];
+              const bitmap = f && (await createImageBitmap(f).catch(() => null));
+              if (input.files[0] !== f) return;
               F(
                 f
                   ? {
@@ -631,13 +661,23 @@ function Portal() {
                         ? "application/svga"
                         : f.type,
                       url: URL.createObjectURL(f),
+                      width: bitmap?.width,
+                      height: bitmap?.height,
                     }
                   : null,
               );
             }}
           />
         </label>
-        {(file || v) && <Preview big v={file || v} url={file?.url} />}
+        {media && <Preview big v={media} url={file?.url} size={size} />}
+        {media && size && (
+          <small>
+            Size · {size[0]} × {size[1]} px
+            {still &&
+              (file.width !== size[0] || file.height !== size[1]) &&
+              ` · your ${file.width} × ${file.height} px image will be resized to fit when saved`}
+          </small>
+        )}
         <Input
           label="Media title"
           name="title"
@@ -691,7 +731,11 @@ function Portal() {
               </h2>
               <Badge s={v.status} />
             </div>
-            <Preview v={v} big />
+            <Preview
+              v={v}
+              big
+              size={v.width ? [v.width, v.height] : undefined}
+            />
             <AppName a={v.app} />
             <div>
               {v.category} ·{" "}

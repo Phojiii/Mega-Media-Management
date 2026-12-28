@@ -59,6 +59,7 @@ const image = await sharp({
 })
   .png()
   .toBuffer();
+const gif = await sharp(image).gif().toBuffer();
 function save(version, bytes = image) {
   const fd = new FormData();
   for (const [k, v] of Object.entries({
@@ -94,6 +95,8 @@ test("server enforces role, version, destination and deployment lock", async () 
   for (const category of ["Invalid", "Room Frame - HOT", "Room Background"]) {
     for (const fd of [save(), save(1, null)]) {
       fd.set("category", category);
+      // Still images are resized; animations must already be the exact size.
+      if (fd.has("file")) fd.set("file", new Blob([gif]), "test.gif");
       await req(dev, "save", fd, 400);
     }
   }
@@ -224,4 +227,33 @@ test("exact category sizes and image formats", async () => {
         ),
       }),
     );
+});
+test("still images are resized to the category size", async () => {
+  for (const [ext, category, from, to] of [
+    ["png", "Entry Strip", [800, 600], [300, 60]],
+    ["jpg", "Room Background", [400, 300], [850, 1900]],
+    ["webp", "Room Frame - HOT", [200, 120], [250, 250]],
+    ["png", "Room Frame - HOT", [900, 900], [500, 500]],
+  ]) {
+    const file = {
+      originalname: "asset." + ext,
+      buffer: await sharp(image)
+        .resize(...from, { fit: "fill" })
+        .toFormat(ext)
+        .toBuffer(),
+    };
+    await validate(file, category);
+    const meta = await sharp(file.buffer).metadata();
+    assert.deepEqual([meta.width, meta.height], to);
+    assert.equal(mismatch(category, file), undefined);
+  }
+  const exact = { originalname: "asset.png", buffer: image };
+  await validate(exact, "Frame");
+  assert.equal(exact.buffer, image);
+  const gif = {
+    originalname: "asset.gif",
+    buffer: await sharp(image).gif().toBuffer(),
+  };
+  await validate(gif, "Lucky Gift");
+  assert.ok(mismatch("Lucky Gift", gif));
 });

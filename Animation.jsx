@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { categories, dimensions } from "./categories.js";
 
-export function Category({ initial }) {
+export function Category({ initial, onPick }) {
   const [selected, set] = useState(
     Object.hasOwn(categories, initial) ? initial : "",
   );
@@ -12,7 +12,10 @@ export function Category({ initial }) {
         name="category"
         value={selected}
         required
-        onChange={(e) => set(e.target.value)}
+        onChange={(e) => {
+          set(e.target.value);
+          onPick?.(e.target.value);
+        }}
       >
         <option value="" disabled>
           Select a category

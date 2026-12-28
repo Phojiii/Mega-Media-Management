@@ -179,7 +179,7 @@ app.post(
   async (req, res) => {
     if (req.file)
       try {
-        req.file.mime = await validate(req.file);
+        req.file.mime = await validate(req.file, req.body.category);
       } catch {
         check(
           false,

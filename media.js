@@ -1,5 +1,5 @@
 import { checkSvg, svgaSize } from "./animation.js";
-import { extensions } from "./categories.js";
+import { extensions, mismatch, targetSize } from "./categories.js";
 import sharp from "sharp";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -9,7 +9,7 @@ import { extname } from "node:path";
 export const limit = Number(process.env.UPLOAD_MB || 50) * 1024 ** 2;
 if (!Number.isSafeInteger(limit) || limit < 1 || limit > 256 * 1024 ** 2)
   throw Error("Invalid UPLOAD_MB (maximum 256)");
-export async function validate(file) {
+export async function validate(file, category) {
   const ext = extname(file.originalname).slice(1).toLowerCase(),
     buf = file.buffer;
   if (!extensions.includes(ext)) throw Error();
@@ -19,11 +19,31 @@ export async function validate(file) {
   }
   if (["jpg", "jpeg", "png", "webp", "gif", "svg"].includes(ext)) {
     if (ext === "svg") checkSvg(buf);
-    const img = sharp(buf, { limitInputPixels: 40000000, failOn: "warning" });
+    let img = sharp(buf, { limitInputPixels: 40000000, failOn: "warning" });
     const meta = await img.metadata();
     if (meta.format !== (ext === "jpg" ? "jpeg" : ext)) throw Error();
     file.width = meta.autoOrient?.width ?? meta.width;
     file.height = meta.autoOrient?.height ?? meta.height;
+    const target = targetSize(category, file);
+    if (
+      target &&
+      mismatch(category, file) &&
+      ["jpeg", "png", "webp"].includes(meta.format) &&
+      !(meta.pages > 1)
+    ) {
+      // Fit the whole image inside the category size without cropping it.
+      const jpeg = meta.format === "jpeg";
+      file.buffer = await img
+        .rotate()
+        .resize(...target, {
+          fit: "contain",
+          background: jpeg ? "white" : { r: 0, g: 0, b: 0, alpha: 0 },
+        })
+        .toFormat(meta.format, meta.format === "png" ? {} : { quality: 95 })
+        .toBuffer();
+      [file.width, file.height] = target;
+      img = sharp(file.buffer);
+    }
     file.poster = await img
       .rotate()
       .resize(512, 320, { fit: "inside", withoutEnlargement: true })

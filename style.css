@@ -819,3 +819,11 @@ select:not(.switch select) {
   background-repeat: no-repeat;
   background-position: right 13px center;
 }
+
+/* Show media at its category size, scaled down only when it does not fit. */
+.preview.sized {
+  width: min(var(--w) * 1px, 100%, 75vh * var(--w) / var(--h));
+  height: auto;
+  aspect-ratio: var(--w) / var(--h);
+  border-radius: 0;
+}

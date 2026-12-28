@@ -37,6 +37,18 @@ export function dimensions(category) {
     .map(([w, h]) => w + " × " + h + " px")
     .join(" or ");
 }
+// The exact size a file is shown at, and resized to when it is a still image.
+export function targetSize(category, size) {
+  if (typeof category !== "string" || !Object.hasOwn(categories, category))
+    return;
+  const sizes = categories[category];
+  if (!size?.width) return sizes[0];
+  return (
+    sizes.find(([w, h]) => w === size.width && h === size.height) ||
+    sizes.findLast(([w, h]) => size.width <= w && size.height <= h) ||
+    sizes[0]
+  );
+}
 export function mismatch(category, size) {
   if (typeof category !== "string" || !Object.hasOwn(categories, category))
     return "Select a valid media category.";

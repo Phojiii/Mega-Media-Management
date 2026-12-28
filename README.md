@@ -55,7 +55,7 @@ This initial implementation targets a small team on one host. State polling load
 
 ## Category and format validation
 
-The category picker and server use the same exact pixel sizes from [categories.js](categories.js). The portal never scales an original to make it pass. Upload a replacement when the size is wrong. Old versions without verified dimensions stay available for history but require a new upload and approval before release.
+The category picker and server use the same exact pixel sizes from [categories.js](categories.js). Still PNG, JPEG and WebP images of another size are resized to the category size on upload, fitted whole without cropping (empty space is transparent, or white for JPEG). The resized file is what gets stored, approved and released. SVGA, GIF, animated WebP, SVG and video files must already have the exact size. Previews are shown at the category size, scaled down only when the screen is too small. Old versions without verified dimensions stay available for history but require a new upload and approval before release.
 
 | Category | Width × height in pixels |
 | --- | --- |
